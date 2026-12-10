@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AmparoBot: modelo 3D</title>
+<meta name="claude:search" content="Modelo tridimensional interactivo de AmparoBot, un robot de asistencia para adultos mayores. Se puede girar, ver desde el frente, el lado y atrás, separar las piezas en vista explotada y consultar la función de cada componente numerado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E8EEF0;--panel:#F7FAFB;--ink:#17313A;--mute:#546A72;--line:#C5D3D8;--acc:#1F6F7E;--accink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1D22;--panel:#16282E;--ink:#E4EEF1;--mute:#9DB3BA;--line:#2B4249;--acc:#56B3C4;--accink:#0F1D22;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1D22;--panel:#16282E;--ink:#E4EEF1;--mute:#9DB3BA;--line:#2B4249;--acc:#56B3C4;--accink:#0F1D22;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Atkinson Hyperlegible",Verdana,Arial,sans-serif}
+header{padding:20px 20px 8px;max-width:1200px;margin:0 auto}
+h1{font-size:2rem;margin:0;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--mute);max-width:70ch}
+main{max-width:1200px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px}
+@media(max-width:860px){main{grid-template-columns:1fr}.stage{height:58vh;min-height:320px}}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;height:min(72vh,640px);min-height:420px;touch-action:none}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+.tag{position:absolute;transform:translate(-50%,-50%);min-width:26px;height:26px;border-radius:13px;background:var(--acc);color:var(--accink);font-weight:700;font-size:14px;line-height:22px;font-family:inherit;text-align:center;border:2px solid var(--panel);cursor:pointer;padding:0 4px}
+.tag.on{outline:3px solid var(--ink)}
+.bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px}
+button.v{font-weight:700;font-size:15px;font-family:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.v[aria-pressed="true"]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button:focus-visible,.tag:focus-visible,li button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;align-self:start}
+aside h2{font-size:1.1rem;margin:0 0 8px}
+#detail{border-left:4px solid var(--acc);padding:4px 12px;margin-bottom:12px;min-height:96px}
+#detail b{display:block;font-size:1.05rem}
+#detail span{color:var(--mute)}
+ol{list-style:none;margin:0;padding:0;columns:1}
+li button{all:unset;display:flex;gap:8px;width:100%;padding:5px 6px;border-radius:6px;cursor:pointer}
+li button:hover,li button.on{background:var(--bg)}
+li i{font-style:normal;font-weight:700;color:var(--acc);min-width:1.6em}
+.spec{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}
+.spec h2{margin:0 0 8px;font-size:1.1rem}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute)}
+@media print{.bar,.stage{display:none}}
+:root{--warm:#B85A12;--tagbg:#F4A86A;--g1:#FFFFFF;--s1:#FFFFFF;--s2:#BFDDE3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--warm:#F4A86A;--g1:#1D3A42;--s1:#25474F;--s2:#112329}}
+:root[data-theme="dark"]{--warm:#F4A86A;--g1:#1D3A42;--s1:#25474F;--s2:#112329}
+body{background:radial-gradient(1200px 600px at 15% -10%,var(--g1),transparent 60%),var(--bg)}
+header{padding-top:28px}
+h1{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",sans-serif;font-weight:800;font-size:clamp(2.6rem,7vw,4.4rem);line-height:1;letter-spacing:-.03em;margin:8px 0 0}
+h1 small{display:block;font-size:clamp(1rem,2.4vw,1.35rem);font-weight:700;letter-spacing:0;color:var(--warm);margin-top:12px}
+.stage{border:0;border-radius:32px;background:radial-gradient(circle at 50% 38%,var(--s1) 0%,var(--s2) 75%);box-shadow:0 0 0 1px var(--line)}
+.tag{background:var(--tagbg);color:#2B1200;border:2px solid #fff;transition:transform .15s}
+.tag.on{transform:translate(-50%,-50%) scale(1.3);outline:3px solid var(--ink)}
+button.v{border-radius:999px;padding:9px 16px;backdrop-filter:blur(6px)}
+button.v[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+aside,.spec{border-radius:24px}
+#detail{border-left:0;background:var(--bg);border-radius:18px;padding:14px 16px}
+#detail b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.25rem;margin-bottom:2px}
+li button{border-radius:999px;padding:5px 10px 5px 6px;align-items:center}
+li i{background:var(--tagbg);color:#2B1200;border-radius:50%;min-width:26px;height:26px;text-align:center;line-height:26px;font-size:14px}
+.header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.header-row>div{min-width:0}
+#theme-toggle{flex:0 0 auto;margin-top:8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);padding:8px 12px;font:700 14px "Atkinson Hyperlegible",sans-serif;cursor:pointer}
+.stage-help{position:absolute;right:12px;top:12px;border-radius:999px;background:var(--panel);color:var(--mute);border:1px solid var(--line);font-size:13px;padding:6px 10px;pointer-events:none}
+.loading,.no-webgl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;background:var(--panel);z-index:4}
+.no-webgl[hidden],.loading[hidden]{display:none}
+.bar{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+.bar button.v{white-space:nowrap}
+tr.on{background:var(--bg)}
+@media(max-width:860px){.header-row{align-items:center}.stage-help{display:none}header{padding-top:16px}h1 small{margin-top:8px}}
+@media(max-width:520px){main{padding:8px 12px 24px}.header-row{align-items:flex-start}#theme-toggle{font-size:0;padding:10px}#theme-toggle::before{content:"◐";font-size:18px}.stage{border-radius:20px}.spec{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.tag{transition:none}}
+@media print{
+  :root{--bg:#fff!important;--panel:#fff!important;--ink:#000!important;--mute:#333!important;--line:#aaa!important}
+  body{background:#fff;font-size:12pt}
+  header{padding:0 0 12px}
+  h1{font-size:28pt}
+  main{display:block;padding:0}
+  .stage,header p,.header-row button,.bar,#theme-toggle,.stage-help{display:none!important}
+  aside,.spec{break-inside:avoid;border:1px solid #aaa;margin-bottom:12px;box-shadow:none}
+  table{min-width:0}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="header-row">
+  <div>
+    <h1>AmparoBot<small>Cuidado que acompaña</small></h1>
+    <p>Robot semiautónomo de asistencia para adultos mayores. Altura 1.10 m, base de 45 cm de diámetro, 18 kg. Arrastra para girar, rueda para acercar y toca un número para ver su pieza.</p>
+  </div>
+  <button id="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">Tema</button>
+</div>
+</header>
+<main>
+<div class="stage" id="stage">
+<canvas id="c" tabindex="0" aria-label="Modelo 3D de AmparoBot. Usa las flechas para girar, más y menos para acercar, y los números del teclado para seleccionar piezas." aria-describedby="stage-help"></canvas>
+<div class="loading" id="loading" role="status">Cargando modelo 3D...</div>
+<div class="no-webgl" id="no-webgl" role="alert" hidden>
+  <div><b>Modelo 3D no disponible</b><br>Tu navegador no admite WebGL. Puedes consultar todas las piezas en la tabla inferior.</div>
+</div>
+<div class="stage-help" id="stage-help">Arrastra · rueda · número</div>
+<div class="bar" id="bar">
+<button class="v" data-v="gen" aria-pressed="true">Vista general</button>
+<button class="v" data-v="fro" aria-pressed="false">Frontal</button>
+<button class="v" data-v="lat" aria-pressed="false">Lateral</button>
+<button class="v" data-v="pos" aria-pressed="false">Posterior</button>
+<button class="v" id="exp" aria-pressed="false">Vista explotada</button>
+</div>
+</div>
+<aside>
+<h2>Piezas y componentes</h2>
+<div id="detail"><b>Selecciona una pieza</b><span>Cada número del modelo corresponde a un componente de esta lista.</span></div>
+<ol id="list"></ol>
+</aside>
+<section class="spec">
+<h2>Especificación de piezas y funciones</h2>
+<table><thead><tr><th>N.º</th><th>Pieza</th><th>Función</th><th>Material o tipo</th></tr></thead><tbody id="tb"></tbody></table>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var root=document.documentElement,toggle=document.getElementById('theme-toggle');
+var saved=localStorage.getItem('amparobot-theme');
+if(saved==='dark'||saved==='light'){root.dataset.theme=saved}
+toggle.addEventListener('click',function(){
+var next=root.dataset.theme==='dark'?'light':'dark';
+root.dataset.theme=next;localStorage.setItem('amparobot-theme',next);
+toggle.setAttribute('aria-pressed',next==='dark');
+});
+toggle.setAttribute('aria-pressed',root.dataset.theme==='dark');
+})();
+(function(){
+if(typeof THREE==='undefined'){
+  document.getElementById('loading').hidden=true;
+  document.getElementById('no-webgl').hidden=false;
+  document.querySelector('#no-webgl div').innerHTML='<b>Modelo 3D no disponible</b><br>No se pudo cargar la biblioteca gráfica. Puedes consultar todas las piezas en la tabla inferior.';
+  return;
+}
+var T=THREE,cv=document.getElementById('c'),st=document.getElementById('stage');
+var gl=cv.getContext('webgl')||cv.getContext('experimental-webgl');
+if(!gl){
+  document.getElementById('loading').hidden=true;
+  document.getElementById('no-webgl').hidden=false;
+  return;
+}
+var ren;
+try{ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}
+catch(error){
+  document.getElementById('loading').hidden=true;
+  document.getElementById('no-webgl').hidden=false;
+  return;
+}
+document.getElementById('loading').hidden=true;
+ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
+var sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.05,50);
+sc.add(new T.HemisphereLight(0xffffff,0x6b8a93,.9));
+var dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(2,3,3);sc.add(dl);
+var floor=new T.Mesh(new T.CircleGeometry(1.4,64),new T.MeshBasicMaterial({color:0x7aa0aa,transparent:true,opacity:.18}));
+floor.rotation.x=-Math.PI/2;sc.add(floor);
+[.85,1.15].forEach(function(r){var rg=new T.Mesh(new T.RingGeometry(r,r+.008,96),new T.MeshBasicMaterial({color:0xF29A4E,transparent:true,opacity:.5}));rg.rotation.x=-Math.PI/2;rg.position.y=.002;sc.add(rg)});
+var parts=[];
+function M(c,o){return new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.1},o||{}))}
+function add(n,name,fn,mat,obj,ex){obj.userData.base=obj.position.clone();obj.userData.ex=new T.Vector3(ex[0],ex[1],ex[2]);sc.add(obj);parts.push({n:n,name:name,fn:fn,mat:mat,o:obj})}
+function cyl(r,h,m,s){return new T.Mesh(new T.CylinderGeometry(r,r,h,s||32),m)}
+function box(w,h,d,m){return new T.Mesh(new T.BoxGeometry(w,h,d),m)}
+function grp(x,y,z){var g=new T.Group();g.position.set(x,y,z);return g}
+var g;
+g=grp(0,.06,0);[0,2.094,4.188].forEach(function(a){var w=cyl(.055,.05,M(0x222b2f));w.rotation.z=Math.PI/2;w.position.set(Math.sin(a)*.17,0,Math.cos(a)*.17);w.rotation.y=a;g.add(w)});
+add(12,'Ruedas omnidireccionales y motores','Desplazamiento suave en cualquier dirección','Motores DC con ruedas de goma',g,[0,-.12,0]);
+var bp=new T.Mesh(new T.TorusGeometry(.225,.025,12,48),M(0xF29A4E));bp.rotation.x=Math.PI/2;bp.position.y=.16;
+add(13,'Bumper de seguridad','Detecta choques y amortigua impactos','Espuma con sensor de contacto',bp,[0,-.04,0]);
+add(11,'Batería','Alimenta todo el robot','Litio con protección térmica',box(.22,.14,.22,M(0x4D6A73)).translateY(.26),[0,-.02,0]);
+add(10,'Computadora de a bordo','Procesa IA, navegación y comunicaciones','Placa embebida con módulo Wi-Fi/4G',box(.2,.1,.2,M(0x2D7D5B)).translateY(.50),[0,.0,0]);
+var dp=box(.2,.16,.08,M(0xF2F5F6));dp.position.set(0,.40,.14);
+add(8,'Dispensador de medicamentos','Guarda y entrega las dosis programadas','Compartimentos con cerradura',dp,[0,-.02,.4]);
+var shell=new T.Mesh(new T.CylinderGeometry(.2,.225,.68,48,1,true),M(0x8ED3DC,{transparent:true,opacity:.42,side:T.DoubleSide,roughness:.2}));shell.position.y=.46;
+add(9,'Cuerpo cilíndrico','Protege la electrónica y da estructura','ABS con revestimiento suave',shell,[0,0,0]);
+g=grp(0,.2,.2);var lid=cyl(.04,.04,M(0x1B2326));lid.rotation.x=Math.PI/2;g.add(lid);
+add(5,'LiDAR','Mapea el entorno para navegar','Sensor LiDAR 2D',g,[0,-.04,.45]);
+g=grp(0,.34,0);[-.7,0,.7].forEach(function(a){var u=cyl(.025,.03,M(0xBFC9CD),16);u.rotation.x=Math.PI/2;u.position.set(Math.sin(a)*.215,0,Math.cos(a)*.215);u.rotation.y=a;g.add(u)});
+add(6,'Sensores ultrasónicos','Detectan obstáculos cercanos','Módulos ultrasónicos',g,[0,0,.75]);
+var sp=box(.24,.17,.02,M(0x0E1A1E));sp.position.set(0,.64,.2);sp.rotation.x=-.25;
+add(2,'Pantalla táctil','Muestra recordatorios, videollamadas y juegos','Pantalla IPS de 10 pulgadas',sp,[0,.1,.6]);
+var bt=cyl(.03,.025,M(0xD64545),24);bt.position.set(.12,.81,.02);
+add(7,'Botón de emergencia','Activa una alerta inmediata','Botón rojo con protector',bt,[.5,.2,0]);
+var fc=document.createElement('canvas');fc.width=256;fc.height=160;var fx=fc.getContext('2d'),ft=new T.CanvasTexture(fc);
+function face(b){fx.fillStyle='#10262C';fx.fillRect(0,0,256,160);fx.fillStyle='#7FE3F0';[76,180].forEach(function(x){if(b){fx.fillRect(x-22,70,44,8)}else{fx.beginPath();fx.ellipse(x,70,18,26,0,0,7);fx.fill()}});fx.strokeStyle='#F6B78A';fx.lineWidth=9;fx.lineCap='round';fx.beginPath();fx.arc(128,96,30,.25*Math.PI,.75*Math.PI);fx.stroke();ft.needsUpdate=true}
+face(0);var lastB=false;
+var hd=grp(0,.97,0);var hs=new T.Mesh(new T.SphereGeometry(1,40,28),M(0xF4F7F8,{roughness:.3}));hs.scale.set(.15,.125,.145);hd.add(hs);var fp=new T.Mesh(new T.PlaneGeometry(.17,.107),new T.MeshBasicMaterial({map:ft}));fp.position.set(0,0,.12);hd.add(fp);
+add(1,'Cabeza giratoria','Orienta cámara y sensores hacia la persona','Plástico ABS',hd,[0,.5,0]);
+var cm=box(.07,.035,.03,M(0x111111));cm.position.set(0,1.052,.1);
+add(3,'Cámara de profundidad','Detecta personas, caídas y obstáculos','Módulo RGB-D',cm,[0,.55,.45]);
+g=grp(0,.95,0);[-1,1].forEach(function(s){var m=cyl(.03,.03,M(0x7C8B91),20);m.rotation.z=Math.PI/2;m.position.x=s*.155;g.add(m)});
+add(4,'Micrófono y altavoz','Comandos de voz, conversación y alertas','Arreglo de micrófonos y altavoz de 5 W',g,[0,.4,0]);
+var cs=box(.34,.015,.2,M(0x4D6A73));cs.position.set(0,.01,-.62);
+add(14,'Base de carga','Recarga automática del robot','Estación con contactos metálicos',cs,[0,0,-.3]);
+parts.sort(function(a,b){return a.n-b.n});
+var sel=null,exploded=0,expT=0,hl=new T.Color(0x35C2D6);
+function mats(o,f){o.traverse(function(m){if(m.material&&m.material.emissive)f(m.material)})}
+function paintSel(){parts.forEach(function(p){mats(p.o,function(m){m.emissive.set(sel===p?hl:0x000000);m.emissiveIntensity=sel===p?.55:0})})}
+var list=document.getElementById('list'),tb=document.getElementById('tb'),det=document.getElementById('detail'),stg=st;
+parts.forEach(function(p){
+var li=document.createElement('li'),b=document.createElement('button');b.innerHTML='<i>'+p.n+'</i><span>'+p.name+'</span>';b.onclick=function(){pick(p)};li.appendChild(b);list.appendChild(li);p.btn=b;
+var tr=document.createElement('tr');tr.innerHTML='<td>'+p.n+'</td><td>'+p.name+'</td><td>'+p.fn+'</td><td>'+p.mat+'</td>';tb.appendChild(tr);p.row=tr;
+var t=document.createElement('button');t.className='tag';t.textContent=p.n;t.setAttribute('aria-label',p.name);t.onclick=function(){pick(p)};st.insertBefore(t,document.getElementById('bar'));p.tag=t});
+function pick(p){sel=sel===p?null:p;paintSel();parts.forEach(function(q){q.btn.classList.toggle('on',q===sel);q.tag.classList.toggle('on',q===sel);q.row.classList.toggle('on',q===sel)});
+det.innerHTML=sel?'<b>'+sel.n+'. '+sel.name+'</b><span>'+sel.fn+'.<br>Material o tipo: '+sel.mat+'.</span>':'<b>Selecciona una pieza</b><span>Cada número del modelo corresponde a un componente de esta lista.</span>'}
+var views={gen:[.65,1.2],fro:[0,1.5],lat:[Math.PI/2,1.5],pos:[Math.PI,1.5]};
+var cur={t:.65,p:1.2,r:3.3},tgt={t:.65,p:1.2,r:3.3};
+var bar=document.getElementById('bar'),vb=bar.querySelectorAll('[data-v]');
+vb.forEach(function(b){b.onclick=function(){idle=0;var v=views[b.dataset.v];tgt.t=v[0];tgt.p=v[1];tgt.r=3.3;vb.forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
+var eb=document.getElementById('exp');eb.onclick=function(){exploded=exploded?0:1;eb.setAttribute('aria-pressed',!!exploded);if(exploded)tgt.r=4.6;else tgt.r=3.3};
+var dr=false,lx=0,ly=0,pdx=0,pdy=0,idle=matchMedia('(prefers-reduced-motion:reduce)').matches?0:1;
+var ray=new T.Raycaster(),mouse=new T.Vector2();
+cv.addEventListener('pointerdown',function(e){idle=0;dr=true;pdx=lx=e.clientX;pdy=ly=e.clientY;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointerup',function(e){
+dr=false;cv.style.cursor='grab';
+if(Math.hypot(e.clientX-pdx,e.clientY-pdy)>5)return;
+var r=cv.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+ray.setFromCamera(mouse,cam);var hit=ray.intersectObjects(parts.map(function(p){return p.o}),true)[0];
+if(!hit)return;
+var node=hit.object;
+while(node){var match=parts.find(function(p){return p.o===node});if(match){pick(match);break}node=node.parent}
+});
+cv.addEventListener('pointermove',function(e){if(!dr)return;tgt.t-=(e.clientX-lx)*.008;tgt.p=Math.min(1.75,Math.max(.4,tgt.p-(e.clientY-ly)*.006));lx=e.clientX;ly=e.clientY;vb.forEach(function(x){x.setAttribute('aria-pressed','false')})});
+cv.addEventListener('wheel',function(e){e.preventDefault();tgt.r=Math.min(6,Math.max(1.8,tgt.r+e.deltaY*.003))},{passive:false});
+cv.addEventListener('keydown',function(e){
+if(e.key==='ArrowLeft'){idle=0;tgt.t-=.12;e.preventDefault()}
+else if(e.key==='ArrowRight'){idle=0;tgt.t+=.12;e.preventDefault()}
+else if(e.key==='ArrowUp'){idle=0;tgt.p=Math.max(.4,tgt.p-.08);e.preventDefault()}
+else if(e.key==='ArrowDown'){idle=0;tgt.p=Math.min(1.75,tgt.p+.08);e.preventDefault()}
+else if(e.key==='+'||e.key==='='){tgt.r=Math.max(1.8,tgt.r-.2);e.preventDefault()}
+else if(e.key==='-'||e.key==='_' ){tgt.r=Math.min(6,tgt.r+.2);e.preventDefault()}
+else if(e.key==='Escape'){pick(null);e.preventDefault()}
+else if(/^[1-9]$|^1[0-4]$/.test(e.key)){var n=parseInt(e.key,10),p=parts.find(function(x){return x.n===n});if(p){pick(p);e.preventDefault()}}
+});
+function size(){var w=st.clientWidth,h=st.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+if('ResizeObserver'in window)new ResizeObserver(size).observe(st);
+var visible=!document.hidden;
+document.addEventListener('visibilitychange',function(){visible=!document.hidden});
+var v3=new T.Vector3();
+function loop(){
+if(!visible){requestAnimationFrame(loop);return}
+cur.t+=(tgt.t-cur.t)*.1;cur.p+=(tgt.p-cur.p)*.1;cur.r+=(tgt.r-cur.r)*.1;
+expT+=(exploded-expT)*.08;
+var y0=.55+expT*.1;
+cam.position.set(Math.sin(cur.t)*Math.sin(cur.p)*cur.r,y0+Math.cos(cur.p)*cur.r,Math.cos(cur.t)*Math.sin(cur.p)*cur.r);cam.lookAt(0,y0,0);
+parts.forEach(function(p){var u=p.o.userData;p.o.position.copy(u.base).addScaledVector(u.ex,expT);
+v3.copy(p.o.position);if(p.n===9)v3.set(.2,.7,0);v3.project(cam);
+p.tag.style.left=((v3.x+1)/2*st.clientWidth)+'px';p.tag.style.top=((1-v3.y)/2*st.clientHeight)+'px';p.tag.style.display=v3.z<1?'block':'none'});
+var bl=(performance.now()%3600)<150;if(bl!==lastB){lastB=bl;face(bl)}
+if(idle&&!exploded)tgt.t+=.003;
+ren.render(sc,cam);requestAnimationFrame(loop)}
+loop();
+})();
+</script>
+</body>
+</html>
